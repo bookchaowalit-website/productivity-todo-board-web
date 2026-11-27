@@ -1,6 +1,6 @@
 # 01 — Business process (As-Is / To-Be)
 
-Todo Board คือบอร์ดงานคนเดียวที่ทำงานในเบราว์เซอร์ (Next.js, Tailwind) เพิ่มงานพร้อม priority และ category กรอง all/active/completed และตามพื้นที่ ติ๊กเสร็จ ลบพร้อม Undo และสำรอง/กู้คืนเป็นไฟล์ JSON โดยเก็บใน localStorage `/api/mcp` คืนข้อมูลสาธารณะของแอปเท่านั้น และ `/api/health` ใช้กับ smoke test หลัง deploy
+Todo Board คือบอร์ดงานคนเดียวที่ทำงานในเบราว์เซอร์ (Next.js, Tailwind) เพิ่มงานพร้อม priority และ category กรอง all/active/completed และตามพื้นที่ ติ๊กเสร็จ ลบพร้อม Undo และสำรอง/กู้คืนเป็นไฟล์ JSON โดยเก็บใน localStorage (ข้อมูลไม่ถูกส่งออก ยกเว้นรายงานข้อผิดพลาดไป Sentry เมื่อมี DSN) `/api/mcp` คืนข้อมูลสาธารณะของแอปเท่านั้น และ `/api/health` ใช้กับ smoke test หลัง deploy
 
 Last reviewed: 2026-11-28 · commit `d4f6fa4`
 
@@ -27,8 +27,9 @@ flowchart TD
   IMP -->|valid| REST["restoreBackup: backup replaces untouched samples, same-id tasks kept, new ids appended"]
   REST --> WRITE
   AGENT["MCP client POST /api/mcp"] --> INFO["get_app_info returns public app descriptor"]
-  VERCEL["Vercel Git deploy"] --> SMOKE["deploy-smoke.yml checks home, /api/health commit, /more-projects 308"]
-  BOARD -.->|"runtime error"| SENTRY["Sentry: errors only, personal data stripped; off when DSN unset"]
+  PUSH["push / PR"] --> CI["ci.yml (separate from deploy)"]
+  VERCEL["Vercel deploy: Git link or CLI [ต้องยืนยัน]"] -->|"deployment_status success"| SMOKE["deploy-smoke.yml checks home, /api/health commit, /more-projects 308"]
+  BOARD -.->|"runtime error"| SENTRY["Sentry: errors only; scrub drops request, user, breadcrumbs, extra, strips URL queries; off when DSN unset"]
 ```
 
 Sources: `app/page.tsx`, `lib/todos.ts`, `lib/use-stored-state.ts`, `lib/mcp.ts`, `app/api/mcp/route.ts`, `app/api/health/route.ts`, `scripts/deploy-smoke.sh`, `.github/workflows/deploy-smoke.yml`, `lib/sentry.ts`, `PRODUCT.md`, `docs/UPGRADE-PLAN.md`
