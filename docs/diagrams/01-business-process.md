@@ -28,7 +28,8 @@ flowchart TD
   REST --> WRITE
   AGENT["MCP client POST /api/mcp"] --> INFO["get_app_info returns public app descriptor"]
   PUSH["push / PR"] --> CI["ci.yml (separate from deploy)"]
-  VERCEL["Vercel deploy: Git link or CLI [ต้องยืนยัน]"] -->|"deployment_status success"| SMOKE["deploy-smoke.yml checks home, /api/health commit, /more-projects 308"]
+  PUSH -.->|"push to main"| VERCEL["Vercel Git link deploys main (verified 2026-11-28), not gated by CI"]
+  VERCEL -->|"deployment_status success"| SMOKE["deploy-smoke.yml checks home, /api/health commit, /more-projects 308"]
   BOARD -.->|"runtime error"| SENTRY["Sentry: errors only; scrub drops request, user, breadcrumbs, extra, strips URL queries; off when DSN unset"]
 ```
 
@@ -38,7 +39,7 @@ Sources: `app/page.tsx`, `lib/todos.ts`, `lib/use-stored-state.ts`, `lib/mcp.ts`
 
 - `README.md` และ §What Does Not Work ของ `PRODUCT.md` ยังเขียนว่าไม่มี export/import แต่โค้ดมีสำรอง/กู้คืนไฟล์ JSON (และ §Known limits ของ `PRODUCT.md` อธิบายไว้): เอกสารไม่ตรงกัน
 - ข้อจำกัดของ import (ลำดับ, ไฟล์ซ้อน, Undo) ที่ยอมรับแล้วอยู่ใน `PRODUCT.md` §Known limits
-- การ deploy: `PRODUCT.md` ว่า Git ยังผูก repo เก่า (push `main` ไม่ deploy) ทั้งที่ repo มี `deploy-smoke.yml` ที่ทำงานเมื่อ Vercel รายงาน Production success [ต้องยืนยัน]
+- การ deploy: Vercel Git link ของโปรเจกต์ `bookchaowalit-todo-board-frontend` ชี้ repo นี้ branch production `main` (ตรวจผ่าน Vercel API 2026-11-28) push ไป `main` จึง deploy และ `deploy-smoke.yml` ทำงานเมื่อ Vercel รายงาน Production success; production = `d4f6fa4` ส่วน main HEAD `47583bc` ล้ำหน้าเฉพาะ commit ใน `docs/`
 
 ## To-Be (`docs/UPGRADE-PLAN.md` §Backlog เท่านั้น)
 
@@ -48,7 +49,7 @@ Sources: `app/page.tsx`, `lib/todos.ts`, `lib/use-stored-state.ts`, `lib/mcp.ts`
 
 | ID | As-Is → To-Be | Status | Owner | Evidence |
 |---|---|---|---|---|
-| G1 | Vercel Git ผูกกับ repo เก่า ผลิตจริงถูก deploy ด้วย CLI เท่านั้น (push main ไม่ deploy) → Vercel Git ผูกกับ repo นี้ เพื่อให้ push main = deploy | decide | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9) [ต้องยืนยัน: สถานะวันนี้ต้องเช็กใน Vercel] |
+| G1 | Vercel Git ผูกกับ repo เก่า ผลิตจริงถูก deploy ด้วย CLI เท่านั้น (push main ไม่ deploy) → Vercel Git ผูกกับ repo นี้ เพื่อให้ push main = deploy | done | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9); Vercel API 2026-11-28: project `bookchaowalit-todo-board-frontend` Git link → `bookchaowalit-website/productivity-todo-board-web`, production branch `main` |
 | G2 | `README.md` / `PRODUCT.md` §What Does Not Work บอกว่าไม่มี export/import แต่โค้ดมี → เอกสารตรงกับโค้ด | todo | claude | `app/page.tsx` (`exportTodos`, `readBackup`); `README.md` |
 | G3 | ไม่มี To-Be ของกระบวนการเขียนไว้ → owner กำหนดเป้าหมาย (ฟีเจอร์/ขอบเขตถัดไป) หรือยืนยันว่า As-Is คือเป้าหมายสุดท้าย | decide | owner | ไม่มีใน `PRODUCT.md` / `README.md` / `specs/` |
 | G4 | P1 inline edit และ P2 Playwright smoke test ยังไม่มี → ทำตาม backlog | todo | claude | `docs/UPGRADE-PLAN.md` §Backlog |
