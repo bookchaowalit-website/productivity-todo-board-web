@@ -2,7 +2,7 @@
 
 Priority-aware todo board with filters.
 
-Live: https://todo-board.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://todo-board.bookchaowalit.com (deployed by Vercel Git on push to `main`, see `PRODUCT.md`).
 
 ## Features
 - Add / complete / delete todos
