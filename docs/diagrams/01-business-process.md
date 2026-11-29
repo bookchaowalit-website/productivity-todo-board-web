@@ -28,7 +28,7 @@ flowchart TD
   REST --> WRITE
   AGENT["MCP client POST /api/mcp"] --> INFO["get_app_info returns public app descriptor"]
   PUSH["push / PR"] --> CI["ci.yml (separate from deploy)"]
-  PUSH -.->|"push to main"| VERCEL["Vercel Git link deploys main (verified 2026-11-28), not gated by CI"]
+  PUSH -.->|"push to main"| VERCEL["Vercel Git link builds main, production updates when the build succeeds (verified 2026-11-28), not gated by CI"]
   VERCEL -->|"deployment_status success"| SMOKE["deploy-smoke.yml checks home, /api/health commit, /more-projects 308"]
   BOARD -.->|"runtime error"| SENTRY["Sentry: errors only; scrub drops request, user, breadcrumbs, extra, strips URL queries; off when DSN unset"]
 ```
