@@ -194,8 +194,13 @@ html:has(.as-toast) { scroll-padding-bottom: 96px; }
 @media (max-width: 760px) {
   /* Wrap the list chips instead of a hidden-scrollbar row that cut off the last list. */
   .as-lists { flex-wrap: wrap; overflow-x: visible; }
-  /* Priority and List show once the composer is in use, so the first tasks fit on the first screen. */
-  .as-composer:not([data-open="true"]) .as-chips { display: none; }
+}
+/* Priority and List stay visible on phones. They used to be hidden until the composer had focus, so a phone
+   user who did not tap the task field first never saw them. Below 480px each picker takes a full-width row. */
+@media (max-width: 480px) {
+  .as-chips { flex: 1 1 100%; flex-direction: column; gap: 12px; }
+  .as-chips .as-segmented-wrap { width: 100%; }
+  .as-composer-foot .as-button { flex: 1 1 100%; }
 }
 @media (forced-colors: active) {
   .as-filter button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }

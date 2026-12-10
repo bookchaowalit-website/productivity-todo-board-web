@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -33,6 +35,29 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   vi.useRealTimers();
+});
+
+describe("phone composer", () => {
+  it("shows Priority and List in the composer without focusing the field, and a task keeps the chosen values", () => {
+    const form = $<HTMLFormElement>(".as-composer")!;
+    expect(form.dataset.open).toBeUndefined();
+    expect($('[aria-labelledby="priority-label"]')).not.toBeNull();
+    expect($('[aria-labelledby="area-label"]')).not.toBeNull();
+    expect($('[aria-labelledby="priority-label"]')!.querySelectorAll("button")).toHaveLength(3);
+    expect($('[aria-labelledby="area-label"]')!.querySelectorAll("button")).toHaveLength(3);
+    press(button("Low", $(".as-composer")!));
+    press(button("Shopping", $(".as-composer")!));
+    type($<HTMLInputElement>(".as-composer input")!, "Pick up parcel");
+    press(button("Add", $(".as-composer")!));
+    expect(stored()[0]).toMatchObject({ text: "Pick up parcel", priority: "low", category: "shopping" });
+  });
+
+  it("keeps the phone pickers visible: the stylesheet has no rule that hides them while the composer is closed", () => {
+    // Run from the project root (npm test); happy-dom gives import.meta.url an http origin, so no file URL here.
+    const css = readFileSync(resolve(process.cwd(), "app/app-shell.css"), "utf8");
+    expect(css).not.toMatch(/data-open[^{]*\.as-chips\s*\{[^}]*display:\s*none/);
+    expect(css).not.toMatch(/\.as-chips\s*\{\s*display:\s*none/);
+  });
 });
 
 describe("server render", () => {
