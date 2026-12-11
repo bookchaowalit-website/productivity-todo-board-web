@@ -69,6 +69,13 @@ describe("server render", () => {
     expect(html).toContain("Saved in this browser only");
     expect(html).not.toMatch(/dispatch/i);
   });
+
+  it("tags each sticky note and sidebar list with its area, so the wall can colour them by list", () => {
+    const html = renderToString(<Home />);
+    expect(html).toMatch(/<li class="as-row as-row-check" data-area="work"/);
+    expect(html).toMatch(/<li class="as-row as-row-check" data-area="shopping"/);
+    for (const area of ["work", "personal", "shopping"]) expect(html).toContain(`<li data-area="${area}">`);
+  });
 });
 
 describe("adding", () => {
