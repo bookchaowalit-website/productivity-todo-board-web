@@ -10,6 +10,8 @@ const STORE_KEY = "todo-board-v2";
 const TONE: Record<Priority, Tone> = { high: "red", medium: "amber", low: "grey" };
 const AREA_TONE: Record<Category, Tone> = { work: "green", personal: "amber", shopping: "grey" };
 const label = (value: string) => value[0].toUpperCase() + value.slice(1);
+// The "active" filter reads "Open", the word the sidebar and the "N open · N done" line use.
+const filterLabel = (value: Filter) => (value === "active" ? "Open" : label(value));
 const FILTERS: Filter[] = ["all", "active", "completed"];
 
 const plural = (n: number) => `${n} ${n === 1 ? "task" : "tasks"}`;
@@ -187,9 +189,10 @@ export default function Home() {
         <aside className="as-side" aria-label="Lists">
           <p className="as-side-title" aria-hidden="true">Lists</p>
           <ul className="as-lists">
-            <ListButton label="All tasks" count={openIn("all")} current={area === "all"} onSelect={() => chooseArea("all")} />
+            {/* The sidebar counts open tasks only; "open" is spelled out so it is not read as the All filter's total. */}
+            <ListButton label="All tasks" count={openIn("all")} unit="open" current={area === "all"} onSelect={() => chooseArea("all")} />
             {CATEGORIES.map((value) => (
-              <ListButton key={value} label={label(value)} count={openIn(value)} tone={AREA_TONE[value]} current={area === value} onSelect={() => chooseArea(value)} />
+              <ListButton key={value} label={label(value)} count={openIn(value)} unit="open" tone={AREA_TONE[value]} current={area === value} onSelect={() => chooseArea(value)} />
             ))}
           </ul>
         </aside>
@@ -204,7 +207,7 @@ export default function Home() {
               <span className="as-tools-label" id="show-label">Show</span>
               <div className="as-segmented as-filter" role="group" aria-labelledby="show-label">
                 {FILTERS.map((value) => (
-                  <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label(value)} {counts[value]}</button>
+                  <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{filterLabel(value)} {counts[value]}</button>
                 ))}
               </div>
             </div>

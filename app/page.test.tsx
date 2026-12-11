@@ -97,18 +97,25 @@ describe("adding", () => {
 });
 
 describe("filters and checking", () => {
+  it("labels the sidebar count as open tasks, matching the Open filter, not the All total", () => {
+    const side = button("All tasks", $(".as-side")!);
+    expect(side.querySelector(".as-count")!.textContent).toBe("2 open");
+    expect(button("Open", $(".as-tools")!).textContent).toBe("Open 2");
+    expect(button("All", $(".as-tools")!).textContent).toBe("All 3");
+  });
+
   it("ticking a task moves it to Completed and updates the counts", () => {
     act(() => { $<HTMLInputElement>('[aria-label="Buy groceries: mark as done"]')!.click(); });
     expect($(".as-head p")!.textContent).toBe("1 open · 2 done");
     press(button("Completed"));
     expect(rows()).toEqual(["Buy groceries", "Morning workout"]);
-    press(button("Active"));
+    press(button("Open"));
     expect(rows()).toEqual(["Complete project proposal"]);
   });
 
   it("shows the right empty state for each case", () => {
     press(button("Personal", $(".as-side")!));
-    press(button("Active"));
+    press(button("Open"));
     expect(host.textContent).toContain("All done");
     press(button("Work", $(".as-side")!));
     press(button("Completed"));
