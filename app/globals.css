@@ -11,7 +11,8 @@ html, body { margin: 0; background: var(--as-bg); }
  *   --as-fg on the wall 13.8 / 14.6; --as-muted on the wall 6.5 / 7.5, on cards 7.4 / 6.6; --as-accent on the wall
  *   5.8 / 8.1; white on --as-button 14.4 (dark: --as-bg on --as-button 9.2); control edges --as-field-line 4.1 / 4.3;
  *   on the notes: ink 14.0+ / 8.8+, note-muted 6.9+ / 6.4+, Remove 5.9+ / 5.2+, priority pills keep their own tint;
- *   top rail: brand 14.4 / 16.8, list link 12.8 / 16.8.
+ *   top rail: brand 14.4 / 16.8, list link 12.8 / 16.8; over a pin dot (the lowest the wall gets): green "added" line
+ *   4.6 / 6.5, --as-accent 4.7 / 6.3, --as-muted 5.2 / 5.8.
  */
 :root {
   --as-bg: #edf0ee; --as-surface: #ffffff; --as-fg: #1f2328; --as-muted: #50565e; --as-line: #c9cfcc; --as-field-line: #6e747c;
@@ -19,7 +20,7 @@ html, body { margin: 0; background: var(--as-bg); }
   --as-focus: #1d4ed8; --as-shadow: none;
   --as-font: var(--font-tb-sans, "Segoe UI"), "Segoe UI", system-ui, sans-serif;
   --tb-hand: var(--font-tb-hand, "Comic Sans MS"), "Segoe Print", cursive;
-  --tb-dots: #cdd3cf; --tb-rail: #262a2f; --tb-rail-fg: #ffffff; --tb-rail-link: #fff3a3;
+  --tb-dots: #d6dbd8; --tb-rail: #262a2f; --tb-rail-fg: #ffffff; --tb-rail-link: #fff3a3;
   --tb-work: #fff3a3; --tb-personal: #ffd9e2; --tb-shopping: #d3eaff;
   --tb-note-fg: #1f2328; --tb-note-muted: #4a4a40; --tb-note-danger: #a3201f;
   --tb-tape: rgb(255 255 255 / 62%); --tb-tape-edge: rgb(31 35 40 / 12%); --tb-index-rule: #d64545;
@@ -92,4 +93,7 @@ html, body { margin: 0; background: var(--as-bg); }
 @media (forced-colors: active) {
   .as-row { border: 1px solid CanvasText; }
   .as-row::before, .as-composer::before, .as-empty::before { display: none; }
+  /* The tick is an image with a fixed colour, which a forced theme keeps while it repaints the fill. Draw it in system colours instead. */
+  .as-check input:checked + span { position: relative; forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .as-check input:checked + span::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid HighlightText; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 }
