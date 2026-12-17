@@ -2,3 +2,98 @@
 @import "./app-shell.css";
 
 html, body { margin: 0; background: var(--as-bg); }
+
+/*
+ * Kanban wall identity (2026-12-11): a cool off-white wall with a pin-dot grid, tasks as sticky notes coloured by
+ * list (work yellow, personal pink, shopping blue) with a strip of tape on top, Kalam hand lettering for headings
+ * only, Work Sans for everything you read and tap, and a charcoal rail for the top bar. The App shell tokens are
+ * re-pointed here, so the shared app-shell.css stays untouched. WCAG ratios, light / dark:
+ *   --as-fg on the wall 13.8 / 14.6; --as-muted on the wall 6.5 / 7.5, on cards 7.4 / 6.6; --as-accent on the wall
+ *   5.8 / 8.1; white on --as-button 14.4 (dark: --as-bg on --as-button 9.2); control edges --as-field-line 4.1 / 4.3;
+ *   on the notes: ink 14.0+ / 8.8+, note-muted 6.9+ / 6.4+, Remove 5.9+ / 5.2+, priority pills keep their own tint;
+ *   top rail: brand 14.4 / 16.8, list link 12.8 / 16.8; over a pin dot (the lowest the wall gets): green "added" line
+ *   4.6 / 6.5, --as-accent 4.7 / 6.3, --as-muted 5.2 / 5.8.
+ */
+:root {
+  --as-bg: #edf0ee; --as-surface: #ffffff; --as-fg: #1f2328; --as-muted: #50565e; --as-line: #c9cfcc; --as-field-line: #6e747c;
+  --as-hover: rgb(31 35 40 / 6%); --as-selected: #dde2df; --as-accent: #1d4ed8; --as-button: #262a2f; --as-button-hover: #000000;
+  --as-focus: #1d4ed8; --as-shadow: none;
+  --as-font: var(--font-tb-sans, "Segoe UI"), "Segoe UI", system-ui, sans-serif;
+  --tb-hand: var(--font-tb-hand, "Comic Sans MS"), "Segoe Print", cursive;
+  --tb-dots: #d6dbd8; --tb-rail: #262a2f; --tb-rail-fg: #ffffff; --tb-rail-link: #fff3a3;
+  --tb-work: #fff3a3; --tb-personal: #ffd9e2; --tb-shopping: #d3eaff;
+  --tb-note-fg: #1f2328; --tb-note-muted: #4a4a40; --tb-note-danger: #a3201f;
+  --tb-tape: rgb(255 255 255 / 62%); --tb-tape-edge: rgb(31 35 40 / 12%); --tb-index-rule: #d64545;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --as-bg: #1a1d21; --as-surface: #24282d; --as-fg: #eceff1; --as-muted: #a7adb4; --as-line: #3a3f45; --as-field-line: #7c8189;
+    --as-hover: rgb(255 255 255 / 6%); --as-selected: #3a3f45; --as-accent: #8ab4ff; --as-button: #eceff1; --as-button-hover: #ffffff; --as-focus: #8ab4ff;
+    --tb-dots: #2c3036; --tb-rail: #0f1114; --tb-rail-fg: #fff3a3; --tb-rail-link: #fff3a3;
+    --tb-work: #4a4316; --tb-personal: #4d2733; --tb-shopping: #1e3a52;
+    --tb-note-fg: #f4f1e6; --tb-note-muted: #d4cfbf; --tb-note-danger: #ffa39b;
+    --tb-tape: rgb(255 255 255 / 20%); --tb-tape-edge: rgb(255 255 255 / 10%); --tb-index-rule: #e07070;
+  }
+  /* The light charcoal button flips to a pale chip in dark mode, so its label and check mark turn dark. */
+  .as-button { color: var(--as-bg); }
+  .as-check input:checked + span { border-color: var(--as-button); background: var(--as-button) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1d21' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
+}
+
+/* The wall: a faint grid of pin dots. */
+.as { background: radial-gradient(circle, var(--tb-dots) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--as-bg); }
+
+/* Top rail: charcoal, the name hand-lettered. */
+.as-top { background: var(--tb-rail); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-brand { color: var(--tb-rail-fg); font-family: var(--tb-hand); font-size: 26px; font-weight: 700; }
+.as-brand small { color: #d9dde2; font-family: var(--as-font); }
+.as-top nav a { color: var(--tb-rail-link); border-radius: 6px; }
+.as-top nav a:hover { background: rgb(255 255 255 / 10%); }
+.as-top :focus-visible { outline-color: var(--tb-rail-link); }
+
+/* Hand lettering for headings only. */
+.as-head h1 { font-family: var(--tb-hand); font-size: clamp(36px, 5vw, 48px); font-weight: 700; letter-spacing: 0; line-height: 1.1; }
+.as-side-title { font-family: var(--tb-hand); font-size: 20px; font-weight: 700; color: var(--as-fg); }
+.as-button, .as-plain, .as-skip, .as-segmented, .as-segmented button, .as-field input, .as-lists button { border-radius: 6px; }
+
+/* Sidebar lists: a small sticky-note swatch per list instead of a dot. */
+.as-lists li[data-area] .as-dot { width: 16px; height: 16px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--as-field-line); transform: rotate(-4deg); }
+.as-lists li[data-area="work"] .as-dot { background: var(--tb-work); }
+.as-lists li[data-area="personal"] .as-dot { background: var(--tb-personal); }
+.as-lists li[data-area="shopping"] .as-dot { background: var(--tb-shopping); }
+
+/* The composer is an index card: white, a red rule at the top, a strip of tape. */
+.as-composer { position: relative; border-radius: 2px; border-top: 4px solid var(--tb-index-rule); box-shadow: 0 2px 0 rgb(0 0 0 / 8%); }
+
+/* Signature: tasks are sticky notes on the wall, coloured by list, each held up by a strip of tape. */
+/* One column of notes, like a kanban lane: a wrapping grid left a lone note on its last row. */
+.as-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 14px 2px 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.as-row { position: relative; min-height: 84px; align-content: start; border-radius: 2px; background: var(--tb-work); color: var(--tb-note-fg); box-shadow: 0 1px 0 rgb(0 0 0 / 10%), 0 6px 10px -6px rgb(0 0 0 / 30%); transform: rotate(-.3deg); }
+.as-row:nth-child(even) { transform: rotate(.25deg); }
+.as-row:nth-child(3n) { transform: rotate(-.1deg); }
+.as-row + .as-row { border-top: 0; }
+.as-row::before, .as-composer::before, .as-empty::before { content: ""; position: absolute; top: -11px; left: 50%; width: 84px; height: 22px; background: var(--tb-tape); border: 1px solid var(--tb-tape-edge); transform: translateX(-50%) rotate(-3deg); pointer-events: none; }
+.as-row[data-area="personal"] { background: var(--tb-personal); }
+.as-row[data-area="shopping"] { background: var(--tb-shopping); }
+.as-row .as-row-title { color: var(--tb-note-fg); }
+.as-row p, .as-row[data-new="true"] p:not(.as-row-title) { color: var(--tb-note-muted); }
+.as-row[data-done="true"] .as-row-title { color: var(--tb-note-muted); }
+.as-row .as-plain.as-danger { color: var(--tb-note-danger); }
+.as-row .as-plain:hover { background: rgb(0 0 0 / 7%); }
+.as-check span { border-color: var(--tb-note-muted); }
+/* A just-added note keeps its list colour and gets a green ring instead of the shell's green fill. */
+.as-row[data-new="true"] { box-shadow: 0 0 0 3px var(--as-green), 0 6px 10px -6px rgb(0 0 0 / 30%); }
+.as-row[data-area="work"][data-new="true"] { background: var(--tb-work); }
+.as-row[data-area="personal"][data-new="true"] { background: var(--tb-personal); }
+.as-row[data-area="shopping"][data-new="true"] { background: var(--tb-shopping); }
+.as-list.as-empty { position: relative; display: block; padding: 32px 16px; background: var(--as-surface); border-radius: 2px; }
+@media (max-width: 760px) {
+  .as-list { gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .as-row, .as-row:nth-child(even), .as-row:nth-child(3n) { transform: none; } }
+@media (forced-colors: active) {
+  .as-row { border: 1px solid CanvasText; }
+  .as-row::before, .as-composer::before, .as-empty::before { display: none; }
+  /* The tick is an image with a fixed colour, which a forced theme keeps while it repaints the fill. Draw it in system colours instead. */
+  .as-check input:checked + span { position: relative; forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .as-check input:checked + span::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid HighlightText; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+}

@@ -192,7 +192,7 @@ export default function Home() {
             {/* The sidebar counts open tasks only; "open" is spelled out so it is not read as the All filter's total. */}
             <ListButton label="All tasks" count={openIn("all")} unit="open" current={area === "all"} onSelect={() => chooseArea("all")} />
             {CATEGORIES.map((value) => (
-              <ListButton key={value} label={label(value)} count={openIn(value)} unit="open" tone={AREA_TONE[value]} current={area === value} onSelect={() => chooseArea(value)} />
+              <ListButton key={value} label={label(value)} count={openIn(value)} unit="open" tone={AREA_TONE[value]} area={value} current={area === value} onSelect={() => chooseArea(value)} />
             ))}
           </ul>
         </aside>
@@ -257,7 +257,7 @@ export default function Home() {
           {visible.length ? (
             <ul className="as-list" aria-label={title}>
               {visible.map((todo) => (
-                <li className="as-row as-row-check" key={todo.id} data-done={todo.completed ? "true" : undefined} data-new={added?.id === todo.id ? "true" : undefined}>
+                <li className="as-row as-row-check" key={todo.id} data-area={todo.category} data-done={todo.completed ? "true" : undefined} data-new={added?.id === todo.id ? "true" : undefined}>
                   <label className="as-check">
                     <input type="checkbox" checked={todo.completed} onChange={() => setTodos((current) => toggleTodo(current, todo.id))} aria-label={`${todo.text}: mark as ${todo.completed ? "not done" : "done"}`} />
                     <span aria-hidden="true" />

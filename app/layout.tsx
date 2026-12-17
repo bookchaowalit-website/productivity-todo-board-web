@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Kalam, Work_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import { socialCard } from "../lib/social-card";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// Kanban wall type: Kalam (hand-lettered) for headings only, Work Sans for everything you read and tap.
+const hand = Kalam({ variable: "--font-tb-hand", subsets: ["latin"], weight: ["700"] });
+const sans = Work_Sans({ variable: "--font-tb-sans", subsets: ["latin"] });
 
 const SOCIAL_CARD = socialCard(String(SITE_URL));
 
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
   twitter: SOCIAL_CARD.twitter,
 };
 
-// The font variable sits on <html>: the App shell tokens live on :root and read it from there.
+// The font variables sit on <html>: the App shell tokens live on :root and read them from there (see globals.css).
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={geistSans.variable}><body>{children}</body></html>;
+  return <html lang="en" className={`${hand.variable} ${sans.variable}`}><body>{children}</body></html>;
 }
