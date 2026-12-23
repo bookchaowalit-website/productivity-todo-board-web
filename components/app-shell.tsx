@@ -33,10 +33,10 @@ export function AppFoot({ source }: { source: string }) {
   );
 }
 
-/** One entry in the sidebar list of lists. `unit` names what the count counts (e.g. "open"), shown after it. */
-export function ListButton({ label, count, unit, tone, current, onSelect }: { label: string; count: number; unit?: string; tone?: Tone; current: boolean; onSelect: () => void }) {
+/** One entry in the sidebar list of lists. `unit` names what the count counts (e.g. "open"), shown after it; `area` lets the site colour the entry. */
+export function ListButton({ label, count, unit, tone, area, current, onSelect }: { label: string; count: number; unit?: string; tone?: Tone; area?: string; current: boolean; onSelect: () => void }) {
   return (
-    <li>
+    <li data-area={area}>
       <button type="button" aria-current={current ? "true" : undefined} onClick={onSelect}>
         <span>{tone ? <span className="as-dot" data-tone={tone} aria-hidden="true" /> : null}{label}</span>
         <span className="as-count">{count}{unit ? ` ${unit}` : null}</span>

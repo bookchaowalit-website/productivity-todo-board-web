@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildSitemap } from "@/lib/site";
 
-vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "font-geist" }) }));
+vi.mock("next/font/google", () => ({ Kalam: () => ({ variable: "font-hand" }), Work_Sans: () => ({ variable: "font-sans" }) }));
 
 async function loadLayout(siteUrl: string | undefined) {
   vi.resetModules();
