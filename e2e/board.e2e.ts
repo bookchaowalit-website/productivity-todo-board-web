@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "./fixtures";
+import { expect, open, ready, test, watch } from "./fixtures";
 
 const row = (text: string) => ({ hasText: text });
 
 test("add, tick, filter and reload: the board keeps the work", async ({ page }) => {
-  await page.goto("/");
+  await open(page);
   await expect(page.getByRole("button", { name: "Export JSON" })).toBeEnabled();
   await page.getByLabel("New task").fill("Send the invoice");
   await page.getByRole("group", { name: "Priority" }).getByRole("button", { name: "High" }).click();
@@ -22,13 +22,14 @@ test("add, tick, filter and reload: the board keeps the work", async ({ page }) 
   await expect(page.getByRole("listitem").filter(row("Send the invoice"))).toBeVisible();
 
   await page.reload();
+  await ready(page);
   await expect(
     page.getByRole("checkbox", { name: "Send the invoice: mark as not done" }),
   ).toBeChecked();
 });
 
 test("remove and undo bring a task back", async ({ page }) => {
-  await page.goto("/");
+  await open(page);
   await page.getByLabel("New task").fill("Call the bank");
   await page.getByLabel("New task").press("Enter");
   await page.getByRole("button", { name: "Remove Call the bank" }).click();
@@ -38,7 +39,7 @@ test("remove and undo bring a task back", async ({ page }) => {
 });
 
 test("a backup moves the board to another browser", async ({ page, browser, baseURL }) => {
-  await page.goto("/");
+  await open(page);
   await page.getByLabel("New task").fill("งานภาษาไทย 🎨");
   await page.getByLabel("New task").press("Enter");
   const download = page.waitForEvent("download");
@@ -48,15 +49,17 @@ test("a backup moves the board to another browser", async ({ page, browser, base
 
   const other = await browser.newContext({ baseURL });
   const second = await other.newPage();
-  await second.goto("/");
+  const check = await watch(second, baseURL!);
+  await open(second);
   await expect(second.getByRole("button", { name: "Export JSON" })).toBeEnabled();
   await second.getByLabel("Import a Todo Board backup").setInputFiles(file);
   await expect(second.getByRole("listitem").filter(row("งานภาษาไทย 🎨"))).toBeVisible();
+  await check();
   await other.close();
 });
 
 test("a wrong file or a damaged board never loses or breaks anything", async ({ page }) => {
-  await page.goto("/");
+  await open(page);
   await page.getByLabel("New task").fill("Keep me");
   await page.getByLabel("New task").press("Enter");
   await page
@@ -73,6 +76,7 @@ test("a wrong file or a damaged board never loses or breaks anything", async ({ 
 
   await page.evaluate(() => localStorage.setItem("todo-board-v2", "{broken"));
   await page.reload();
+  await ready(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("All tasks");
   await expect(page.getByLabel("New task")).toBeEditable();
 });
@@ -83,9 +87,10 @@ test("full storage is reported, not hidden", async ({ page }) => {
       throw new DOMException("full", "QuotaExceededError");
     };
   });
-  await page.goto("/");
+  await open(page);
   await page.getByLabel("New task").fill("Not saved");
   await page.getByLabel("New task").press("Enter");
+  await expect(page.getByRole("listitem").filter(row("Not saved"))).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "Could not save" })).toBeVisible();
 });
 
