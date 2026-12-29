@@ -5,7 +5,7 @@
 **One line:** a kanban wall — tasks are sticky notes pinned to a cool off-white wall, coloured by list and held up
 by a strip of tape, with hand-lettered headings.
 
-- **Fonts** (`next/font/google` in `app/layout.tsx`): Kalam 700 (hand lettering) for the brand, the page title and
+- **Fonts** (`app/fonts.ts`, files in `public/fonts`): Kalam 700 (hand lettering) for the brand, the page title and
   the "Lists" label only; Work Sans for every task, label, button and count.
 - **Palette** (tokens at the end of `app/globals.css`, re-pointing the App shell's `--as-*`; WCAG light / dark):
   wall `#edf0ee` / `#1a1d21` with a pin-dot grid, cards `#ffffff` / `#24282d`; ink `#1f2328` / `#eceff1` (13.8 /
