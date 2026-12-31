@@ -27,5 +27,6 @@ describe("handleRpc", () => {
 
   it("does not reply to unknown notifications", () => {
     expect(handleRpc({ jsonrpc: "2.0", method: "notifications/initialized" }, app)).toBeNull();
+    for (const method of ["ping", "initialize", "tools/list"]) expect(handleRpc({ jsonrpc: "2.0", method }, app)).toBeNull();
   });
 });
